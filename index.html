@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Every drop counts · Diego &amp; Zoe</title>
+  <meta name="description" content="Un progetto scolastico sul cambiamento climatico e su un semplice sistema di raccolta dell'acqua piovana.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z' fill='%236fd3ff'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
+        "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
+        "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="dive" aria-hidden="true"></canvas>
+  <canvas id="barrel" aria-hidden="true"></canvas>
+  <div class="part-labels" aria-hidden="true">
+    <span data-part="gutter" data-i18n="how.part1"></span>
+    <span data-part="filter" data-i18n="how.part2"></span>
+    <span data-part="container" data-i18n="how.part3"></span>
+    <span data-part="tap" data-i18n="how.part4"></span>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a href="#hero" class="brand" aria-label="Every drop counts">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z"/></svg>
+      <span>Every drop</span>
+    </a>
+    <nav class="nav">
+      <a href="#s1" data-i18n="nav.problem">Il problema</a>
+      <a href="#s4" data-i18n="nav.solution">La soluzione</a>
+      <a href="#calc" data-i18n="nav.action">Agire</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Lingua / Language">
+      <button type="button" data-lang-btn="it">IT</button>
+      <button type="button" data-lang-btn="en">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="hero" class="section hero" data-scene="hero">
+      <div class="hero-inner">
+        <p class="kicker reveal" data-i18n="hero.kicker"></p>
+        <h1 class="display reveal" data-i18n="hero.title"></h1>
+        <p class="lead reveal" data-i18n="hero.sub"></p>
+        <p class="by reveal" data-i18n="hero.by"></p>
+      </div>
+      <div class="scroll-hint"><span data-i18n="hero.scroll"></span><i></i></div>
+    </section>
+
+    <!-- ATTO 1: IL PROBLEMA -->
+    <section id="s1" class="section panel left" data-scene="greenhouse">
+      <div class="card">
+        <p class="chapter reveal" data-i18n="ch1"></p>
+        <h2 class="reveal" data-i18n="s1.title"></h2>
+        <p class="reveal" data-i18n="s1.p1"></p>
+        <p class="reveal" data-i18n="s1.p2"></p>
+        <p class="reveal" data-i18n="s1.p3"></p>
+        <ul class="legend reveal">
+          <li><i class="sw sun"></i><span data-i18n="s1.l1"></span></li>
+          <li><i class="sw heat"></i><span data-i18n="s1.l2"></span></li>
+          <li><i class="sw trap"></i><span data-i18n="s1.l3"></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="s2" class="section panel right" data-scene="impact">
+      <div class="card">
+        <h2 class="reveal" data-i18n="s2.title"></h2>
+        <ul class="bullets">
+          <li class="reveal" data-i18n="s2.li1"></li>
+          <li class="reveal" data-i18n="s2.li2"></li>
+          <li class="reveal" data-i18n="s2.li3"></li>
+          <li class="reveal" data-i18n="s2.li4"></li>
+        </ul>
+        <div class="stats">
+          <div class="stat reveal">
+            <strong>+<span class="count" data-to="1.1" data-decimals="1">0</span> °C</strong>
+            <span data-i18n="s2.stat1"></span>
+          </div>
+          <div class="stat reveal">
+            <strong>+<span class="count" data-to="20" data-decimals="0">0</span> cm</strong>
+            <span data-i18n="s2.stat2"></span>
+          </div>
+        </div>
+        <ul class="legend reveal">
+          <li><i class="sw fire"></i><span data-i18n="s2.l1"></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="s3" class="section panel left" data-scene="future">
+      <div class="card">
+        <h2 class="reveal" data-i18n="s3.title"></h2>
+        <p class="reveal" data-i18n="s3.p1"></p>
+        <p class="question reveal" data-i18n="s3.q"></p>
+        <p class="reveal" data-i18n="s3.p2"></p>
+      </div>
+    </section>
+
+    <!-- TRANSIZIONE: dallo spazio alla pioggia -->
+    <section id="drop" class="section drop" data-scene="dive">
+      <div class="drop-inner">
+        <p class="chapter reveal" data-i18n="ch2"></p>
+        <h2 class="display reveal" data-i18n="drop.line"></h2>
+      </div>
+    </section>
+
+    <!-- ATTO 2: LA SOLUZIONE -->
+    <section id="s4" class="section panel left" data-scene="school">
+      <div class="card">
+        <h2 class="reveal" data-i18n="s4.title"></h2>
+        <p class="reveal" data-i18n="s4.p1"></p>
+        <p class="reveal" data-i18n="s4.p2"></p>
+        <p class="accent reveal" data-i18n="s4.p3"></p>
+      </div>
+    </section>
+
+    <section id="product" class="section product" data-scene="product">
+      <div class="product-head">
+        <p class="kicker reveal" data-i18n="p.kicker"></p>
+        <h2 class="display-sm reveal" data-i18n="p.title"></h2>
+        <p class="lead reveal" data-i18n="p.sub"></p>
+      </div>
+      <dl class="specs">
+        <div class="reveal"><dt>1,30 m</dt><dd data-i18n="p.spec1"></dd></div>
+        <div class="reveal"><dt>Ø 31 cm</dt><dd data-i18n="p.spec2"></dd></div>
+        <div class="reveal"><dt>100 L</dt><dd data-i18n="p.spec3"></dd></div>
+        <div class="reveal"><dt>0 kWh</dt><dd data-i18n="p.spec4"></dd></div>
+      </dl>
+    </section>
+
+    <section id="how" class="section panel right" data-scene="exploded">
+      <div class="card">
+        <h2 class="reveal" data-i18n="how.title"></h2>
+        <ol class="steps">
+          <li class="reveal"><b>1</b><div><h3 data-i18n="how.part1"></h3><p data-i18n="how.s1"></p></div></li>
+          <li class="reveal"><b>2</b><div><h3 data-i18n="how.part2"></h3><p data-i18n="how.s2"></p></div></li>
+          <li class="reveal"><b>3</b><div><h3><span data-i18n="how.part3"></span> + <span data-i18n="how.part4"></span></h3><p data-i18n="how.s3"></p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="filter" class="section panel right" data-scene="filter">
+      <div class="card">
+        <p class="chapter reveal" data-i18n="filter.kicker"></p>
+        <h2 class="reveal" data-i18n="filter.title"></h2>
+        <p class="reveal" data-i18n="filter.p1"></p>
+        <p class="reveal" data-i18n="filter.p2"></p>
+      </div>
+    </section>
+
+    <section id="fill" class="section panel left tall" data-scene="fill">
+      <div class="card">
+        <h2 class="reveal" data-i18n="fill.title"></h2>
+        <p class="reveal" data-i18n="fill.p1"></p>
+        <div class="litre-meter reveal">
+          <strong><span id="litreNow">0</span> L</strong>
+          <span data-i18n="fill.counter"></span>
+          <i><b id="litreBar"></b></i>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" class="section panel left" data-scene="why">
+      <div class="card">
+        <h2 class="reveal" data-i18n="why.title"></h2>
+        <p class="reveal" data-i18n="why.p1"></p>
+        <p class="reveal" data-i18n="why.p2"></p>
+      </div>
+    </section>
+
+    <!-- ATTO 3: AGIRE -->
+    <section id="calc" class="section calc" data-scene="calc">
+      <p class="chapter reveal" data-i18n="ch3"></p>
+      <h2 class="reveal" data-i18n="calc.title"></h2>
+      <div class="calc-box reveal">
+        <div class="calc-inputs">
+          <label>
+            <span data-i18n="calc.area"></span>
+            <output id="areaOut">300 m²</output>
+            <input id="area" type="range" min="50" max="2000" step="10" value="300">
+          </label>
+          <label>
+            <span data-i18n="calc.rain"></span>
+            <output id="rainOut">800 mm</output>
+            <input id="rain" type="range" min="200" max="1600" step="10" value="800">
+          </label>
+          <label>
+            <span data-i18n="calc.schools"></span>
+            <output id="schoolsOut">1</output>
+            <input id="schools" type="range" min="1" max="100" step="1" value="1">
+          </label>
+        </div>
+        <div class="calc-result">
+          <strong id="litres">192.000</strong>
+          <span data-i18n="calc.result"></span>
+          <div class="calc-eq">
+            <div><b id="barrels">1.920</b><span data-i18n="calc.barrels"></span></div>
+            <div><b id="cans">19.200</b><span data-i18n="calc.cans"></span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note reveal" data-i18n="calc.note"></p>
+    </section>
+
+    <section id="gestures" class="section gestures" data-scene="gestures">
+      <h2 class="reveal" data-i18n="g.title"></h2>
+      <ul class="cards">
+        <li class="tilt reveal">
+          <svg viewBox="0 0 48 48"><path d="M24 6a12 12 0 0 0-7 21.8V32h14v-4.2A12 12 0 0 0 24 6z"/><path d="M18 37h12M20 42h8"/></svg>
+          <p data-i18n="g.1"></p>
+        </li>
+        <li class="tilt reveal">
+          <svg viewBox="0 0 48 48"><path d="M24 6S12 20 12 28a12 12 0 0 0 24 0C36 20 24 6 24 6z"/></svg>
+          <p data-i18n="g.2"></p>
+        </li>
+        <li class="tilt reveal">
+          <svg viewBox="0 0 48 48"><path d="M10 14h28l-3 28H13z"/><path d="M6 14h36M19 14V8h10v6M20 22v12M28 22v12"/></svg>
+          <p data-i18n="g.3"></p>
+        </li>
+        <li class="tilt reveal">
+          <svg viewBox="0 0 48 48"><path d="M20 6h8v5l3 5v24a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2V16l3-5z"/><path d="M8 40L40 8"/></svg>
+          <p data-i18n="g.4"></p>
+        </li>
+        <li class="tilt reveal">
+          <svg viewBox="0 0 48 48"><circle cx="12" cy="32" r="7"/><circle cx="36" cy="32" r="7"/><path d="M12 32l7-13h12l5 13M19 19l5 13h7M27 13h5"/></svg>
+          <p data-i18n="g.5"></p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="end" class="section end" data-scene="heal">
+      <p class="lead reveal" data-i18n="end.small"></p>
+      <h2 class="display-sm reveal" data-i18n="end.big"></h2>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <h3 data-i18n="f.sources"></h3>
+    <ul>
+      <li>European Commission — Water scarcity and droughts: <a href="https://environment.ec.europa.eu/topics/water/water-scarcity-and-droughts_en" target="_blank" rel="noopener">environment.ec.europa.eu</a></li>
+      <li>European Environment Agency — Water and climate impacts: <a href="https://www.eea.europa.eu/en/europe-environment-2025/thematic-briefings/biodiversity-and-ecosystems/water-and-climate-impacts" target="_blank" rel="noopener">eea.europa.eu</a></li>
+      <li>EPA — Benefits of rainwater harvesting: <a href="https://www.epa.gov/green-infrastructure/environmental-benefits-green-infrastructure" target="_blank" rel="noopener">epa.gov</a></li>
+      <li>IPCC — AR6 Synthesis Report (2023): <a href="https://www.ipcc.ch/report/ar6/syr/" target="_blank" rel="noopener">ipcc.ch</a></li>
+    </ul>
+    <p class="credits" data-i18n="f.credits"></p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+﻿# file privati / di lavoro: non vanno online
+.claude/
+*.jpeg
+*.jpg

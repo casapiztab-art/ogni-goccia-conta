@@ -3,6 +3,8 @@
 // luci delle città sul lato notte, nuvole e atmosfera.
 // health 0 → 1: il pianeta si secca (deserti, ghiacci che si ritirano, nuvole grigie)
 // heat 0 → 1: l'atmosfera diventa rossa (effetto serra).
+// ice 0 → 1: Terra a palla di neve. impact true: cade l'asteroide e la polvere copre il cielo.
+// city 0 → 1: luci delle città (spente nel passato).
 import * as THREE from 'three';
 import { createPost, isMobile, isLowPower } from './post.js';
 
@@ -73,7 +75,8 @@ const SURFACE_FRAG = /* glsl */`
 uniform vec3 uSun;
 uniform float uHealth;
 uniform float uDetail;
-uniform float uFire, uTime;
+uniform float uFire, uTime, uIce, uCity, uGlow, uDark;
+uniform vec3 uImpact;
 uniform vec3 cDeep, cShallow, cForest, cGrass, cDry, cDesert, cRock, cSnow, cAtmo;
 varying vec3 vObj;
 varying vec3 vNormalW;
@@ -100,16 +103,19 @@ void main(){
   landCol *= 0.85 + 0.3*fbm(p*18.0, 3);          // dettaglio fine
   // neve sulle montagne e calotte polari (si ritirano col caldo)
   float iceLat = 0.8 + uHealth*0.12 + fbm(p*6.0, 3)*0.06;
+  iceLat = mix(iceLat, 0.05 + fbm(p*3.0+8.0, 4)*0.16, uIce);   // palla di neve: ghiaccio fin quasi all'equatore
   float ice = smoothstep(iceLat, iceLat+0.03, lat);
   float snow = smoothstep(0.42 + uHealth*0.15, 0.5 + uHealth*0.15, elev) * land;
 
   vec3 ocean = mix(cDeep, cShallow, smoothstep(sea-0.12, sea, h) * 0.8);
   vec3 col = mix(ocean, landCol, land);
-  col = mix(col, cSnow, max(ice, snow));
+  vec3 snowCol = cSnow * mix(1.0, 0.74 + 0.34*fbm(p*5.0+2.0, 5) + 0.25*elev, uIce);
+  snowCol = mix(snowCol, snowCol*vec3(0.72,0.88,1.0), uIce*(1.0-land)*0.7);
+  col = mix(col, snowCol, max(ice, snow));
 
   // rilievo: perturba la normale con l'altezza (solo terra)
   vec3 N = normalize(vNormalW);
-  float hb = (elev*land*1.4 + fbm(p*30.0, 2)*0.01*land) * 0.06;
+  float hb = (elev*land*1.4 + fbm(p*30.0, 2)*0.01*land) * 0.06 * (1.0 - 0.7*uIce);
   vec3 dpdx = dFdx(vPosW), dpdy = dFdy(vPosW);
   float dhx = dFdx(hb), dhy = dFdy(hb);
   vec3 r1 = cross(dpdy, N), r2 = cross(N, dpdx);
@@ -131,7 +137,7 @@ void main(){
   // luci delle città sul lato notte
   float night = smoothstep(0.05, -0.2, ndl);
   float city = smoothstep(0.62, 0.8, fbm(p*55.0, 2) * 0.5 + 0.5) * land * (1.0 - ice) * smoothstep(-0.2, 0.2, moist + 0.3);
-  lit += vec3(1.0, 0.72, 0.35) * city * night * 1.6;
+  lit += vec3(1.0, 0.72, 0.35) * city * night * 1.6 * uCity;
   // un velo di atmosfera verso il bordo
   float fres = pow(1.0 - max(dot(normalize(vNormalW), V), 0.0), 3.0);
   lit += cAtmo * fres * (0.12 + 0.55*max(ndl, 0.0));
@@ -140,18 +146,23 @@ void main(){
   if (uFire > 0.001) {
     float dry = land * (1.0 - ice) * smoothstep(0.25, -0.05, moist);
     lit = mix(lit, lit * vec3(1.35, 0.8, 0.6), dry * uFire * 0.35 * smoothstep(-0.1, 0.3, ndl));
-    float spot = smoothstep(0.74, 0.86, fbm(p*22.0 + 5.0, 3) * 0.5 + 0.5);
+    float spot = smoothstep(0.64, 0.80, fbm(p*22.0 + 5.0, 3) * 0.5 + 0.5);
     float flick = 0.55 + 0.45 * sin(uTime * 7.0 + fbm(p*70.0, 2) * 25.0);
     float fire = spot * dry * uFire * flick;
-    lit += vec3(1.0, 0.38, 0.08) * fire * 1.8;
+    lit += vec3(1.0, 0.38, 0.08) * fire * 2.4;
   }
+  // asteroide: polvere che oscura e cratere incandescente
+  lit *= 1.0 - 0.75*uDark;
+  float hit = acos(clamp(dot(normalize(vNormalW), uImpact), -1.0, 1.0));
+  float hn = hit + fbm(p*14.0, 3)*0.06;
+  lit += (vec3(1.0,0.35,0.07)*exp(-hn*9.0)*2.4 + vec3(1.0,0.8,0.5)*exp(-hn*30.0)*3.0) * uGlow;
   gl_FragColor = vec4(lit, 1.0);
 }`;
 
 const CLOUD_FRAG = /* glsl */`
 uniform vec3 uSun;
-uniform float uTime, uHealth;
-uniform vec3 cCloud, cSmog;
+uniform float uTime, uHealth, uDust, uIce, uGlow;
+uniform vec3 cCloud, cSmog, uImpact;
 varying vec3 vObj;
 varying vec3 vNormalW;
 varying vec3 vPosW;
@@ -166,7 +177,18 @@ void main(){
   float ndl = dot(normalize(vNormalW), uSun);
   float light = smoothstep(-0.15, 0.7, ndl);
   vec3 c = mix(cCloud, cSmog, uHealth*0.85) * (0.08 + light*1.1);
-  gl_FragColor = vec4(c, a * (0.35 + 0.65*smoothstep(-0.3, 0.2, ndl)));
+  a *= 1.0 - 0.55*uIce;
+  float vis = 0.35 + 0.65*smoothstep(-0.3, 0.2, ndl);
+  // la polvere dell'impatto si allarga dal punto colpito
+  float ang = acos(clamp(dot(normalize(vNormalW), uImpact), -1.0, 1.0)) / 3.14159;
+  float front = uDust * 1.35;
+  float mask = smoothstep(front, front - 0.22, ang + fbm(p*4.0, 4)*0.10) * step(0.001, uDust);
+  float tex = 0.55 + 0.75*fbm(q*1.2 + fbm(q*1.6, 3)*1.1 + 3.0, 5);
+  vec3 dustC = mix(vec3(0.05,0.032,0.024), vec3(0.34,0.22,0.14), smoothstep(0.25, 1.0, tex)) * (0.10 + light*0.62);
+  dustC += vec3(0.9,0.25,0.05) * exp(-ang*14.0) * uGlow;
+  c = mix(c, dustC, mask);
+  a = mix(a * vis, smoothstep(0.05, 0.55, tex)*0.30 + 0.66, mask);
+  gl_FragColor = vec4(c, a);
 }`;
 
 const ATMO_VERT = /* glsl */`
@@ -197,7 +219,8 @@ const lin = (hex) => new THREE.Color(hex);
 export function createPlanetScene(canvas) {
   const mobile = isLowPower();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+  let ratio = Math.min(window.devicePixelRatio, 1.5), slow = 0, frames = 0;
+  renderer.setPixelRatio(ratio);
   renderer.setClearColor(0x04070a, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -217,6 +240,7 @@ export function createPlanetScene(canvas) {
   const SUN_A = sun.clone();
   const SUN_B = new THREE.Vector3(0.75, 0.45, 0.6).normalize();
   const sunTurn = new THREE.Quaternion();
+  const IMPACT = new THREE.Vector3(-0.42, 0.42, 0.8).normalize();   // punto colpito dall'asteroide
   const seg = mobile ? 96 : 160;
 
   // ---------- superficie ----------
@@ -226,6 +250,8 @@ export function createPlanetScene(canvas) {
       uHealth: { value: 0 },
       uDetail: { value: mobile ? 5 : 7 },
       uFire: { value: 0 },
+      uIce: { value: 0 }, uCity: { value: 1 }, uGlow: { value: 0 }, uDark: { value: 0 },
+      uImpact: { value: IMPACT },
       uTime: { value: 0 },
       cDeep: { value: lin('#041a33') },
       cShallow: { value: lin('#0b4a6b') },
@@ -251,6 +277,7 @@ export function createPlanetScene(canvas) {
       uHealth: { value: 0 },
       cCloud: { value: lin('#ffffff') },
       cSmog: { value: lin('#8c7f72') },
+      uDust: { value: 0 }, uIce: { value: 0 }, uGlow: { value: 0 }, uImpact: { value: IMPACT },
     },
     vertexShader: SURFACE_VERT,
     fragmentShader: CLOUD_FRAG,
@@ -378,11 +405,82 @@ export function createPlanetScene(canvas) {
   world.add(gas);
   const ph = new THREE.Vector3();
 
+  // ---------- asteroide ----------
+  const rockGeo = new THREE.IcosahedronGeometry(0.12, 5);
+  const rp = rockGeo.attributes.position;
+  for (let i = 0; i < rp.count; i++) {
+    v.fromBufferAttribute(rp, i);
+    const n = v.clone().normalize();
+    const bump = Math.sin(n.x * 5 + 1) * Math.cos(n.y * 4 + 2) * 0.16 + Math.sin(n.z * 11 + n.x * 9) * 0.06 + Math.cos(n.y * 17 + n.z * 13) * 0.035;
+    v.multiplyScalar(1 + bump);
+    rp.setXYZ(i, v.x * 1.2, v.y * 0.9, v.z);
+  }
+  rockGeo.computeVertexNormals();
+  const rock = new THREE.Mesh(rockGeo, new THREE.MeshStandardMaterial({ color: 0x5d5048, roughness: 1, emissive: 0xff7a2a, emissiveIntensity: 0 }));
+  rock.visible = false;
+  world.add(rock);
+  const rockSun = new THREE.DirectionalLight(0xffffff, 3);
+  rockSun.position.copy(SUN_A);
+  scene.add(rockSun, new THREE.AmbientLight(0xffffff, 0.12));
+  const TR = 90;
+  const trPos = new Float32Array(TR * 3), trCol = new Float32Array(TR * 3);
+  const trGeo = new THREE.BufferGeometry();
+  trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3));
+  trGeo.setAttribute('color', new THREE.BufferAttribute(trCol, 3));
+  const trail = new THREE.Points(trGeo, new THREE.PointsMaterial({ size: 0.19, map: glow, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  trail.frustumCulled = false;
+  trail.visible = false;
+  world.add(trail);
+  const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffe0b0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+  flash.position.copy(IMPACT).multiplyScalar(1.02);
+  world.add(flash);
+  const hitPos = IMPACT.clone().multiplyScalar(1.0);
+  const farPos = IMPACT.clone().multiplyScalar(1.6).add(new THREE.Vector3(-1.5, 1.35, 0.5));
+  const FALL = 2.8;
+  let impactT = -1;
+  function asteroid(dt) {
+    if (state.impact) impactT = impactT < 0 ? 0.3 : impactT + dt;
+    else impactT = -1;
+    const t = impactT, su = surfaceMat.uniforms, cu = cloudMat.uniforms;
+    const falling = t >= 0 && t < FALL;
+    rock.visible = trail.visible = falling;
+    if (falling) {
+      const f = Math.pow(t / FALL, 1.5);
+      rock.position.lerpVectors(farPos, hitPos, f);
+      rock.rotation.set(t * 1.3, t * 2.1, 0);
+      const burn = Math.max(0, (f - 0.55) / 0.45);
+      rock.material.emissiveIntensity = burn * 0.55;
+      for (let i = 0; i < TR; i++) {
+        const b = Math.max(0, f - i * 0.0035 * (0.4 + burn));
+        ph.lerpVectors(farPos, hitPos, b);
+        const j = i / TR;
+        trPos.set([ph.x + (rnd(i, 3) - 0.5) * 0.06 * j, ph.y + (rnd(i, 4) - 0.5) * 0.06 * j, ph.z], i * 3);
+        const e = (1 - j) * (0.22 + burn * 0.7);
+        trCol.set([e, e * (0.55 - j * 0.35), e * (0.2 - j * 0.18)], i * 3);
+      }
+      trGeo.attributes.position.needsUpdate = trGeo.attributes.color.needsUpdate = true;
+    }
+    const a = t - FALL;   // secondi dopo l'impatto
+    const hit = a >= 0;
+    flash.material.opacity = hit ? Math.exp(-a * 2.2) : 0;
+    flash.scale.setScalar(hit ? 0.6 + Math.min(a, 1.5) * 2.2 : 0.01);
+    // quando si esce dalla sezione la polvere svanisce piano, non di colpo
+    const ease = 1 - Math.pow(0.05, dt);
+    const dust = hit ? Math.min(1, a / 5) : 0;
+    cu.uDust.value = hit ? dust : cu.uDust.value + (0 - cu.uDust.value) * ease;
+    if (!hit && cu.uDust.value < 0.01) cu.uDust.value = 0;
+    su.uDark.value += ((hit ? dust : 0) - su.uDark.value) * ease;
+    const gl = hit ? 0.35 + Math.exp(-a * 0.7) : 0;
+    su.uGlow.value += (gl - su.uGlow.value) * (hit && a < 0.2 ? 1 : ease);
+    cu.uGlow.value = su.uGlow.value;
+  }
+
   const post = createPost(renderer, scene, camera, { bloom: 0.55, bloomThreshold: 0.75, ao: false });
 
   // ---------- stato guidato dallo scroll ----------
-  const state = { x: 0, y: 0, scale: 1, health: 0, heat: 0, opacity: 1, rays: 0, fire: 0 };
+  const state = { x: 0, y: 0, scale: 1, health: 0, heat: 0, opacity: 0, rays: 0, fire: 0, ice: 0, city: 1 };
   const shown = { ...state };
+  state.impact = false;
   const pointer = { x: 0, y: 0 };
   window.addEventListener('pointermove', (e) => {
     pointer.x = e.clientX / window.innerWidth - 0.5;
@@ -409,13 +507,23 @@ export function createPlanetScene(canvas) {
   const clock = new THREE.Clock();
   function frame() {
     requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const real = Math.min(clock.getDelta(), 0.5);   // tempo vero: l'asteroide cade in orario anche se il computer e' lento
+    const dt = Math.min(real, 0.1);
     const time = clock.elapsedTime;
     const k = 1 - Math.pow(0.0015, dt);
-    for (const key in state) shown[key] += (state[key] - shown[key]) * k;
+    for (const key in shown) shown[key] += (state[key] - shown[key]) * k;
 
     canvas.style.opacity = shown.opacity.toFixed(3);
-    if (shown.opacity < 0.01) return;
+    if (shown.opacity < 0.01) { impactT = -1; return; }
+    if (reduced && state.impact && impactT < 0) impactT = FALL + 5;   // niente animazione: si vede già la polvere
+    asteroid(real);
+    // computer lento: si abbassa la risoluzione finche' scorre bene
+    frames++;
+    if (frames > 10 && real > 0.042) slow++;
+    if (frames > 40) {
+      if (slow > 20 && ratio > 0.6) { ratio = Math.max(0.6, ratio * 0.75); renderer.setPixelRatio(ratio); resize(); }
+      frames = 10; slow = 0;
+    }
 
     const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
     const halfW = halfH * camera.aspect;
@@ -431,6 +539,8 @@ export function createPlanetScene(canvas) {
     atmoMat.uniforms.uColor.value.copy(cool).lerp(hot, shown.heat);
     atmoMat.uniforms.uPower.value = 1 + shown.heat * 0.9;
     surfaceMat.uniforms.uFire.value = shown.fire;
+    surfaceMat.uniforms.uIce.value = cloudMat.uniforms.uIce.value = shown.ice;
+    surfaceMat.uniforms.uCity.value = shown.city;
     surfaceMat.uniforms.uTime.value = time;
 
     // effetto serra

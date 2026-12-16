@@ -3,263 +3,236 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Every drop counts · Diego &amp; Zoe</title>
-  <meta name="description" content="Un progetto scolastico sul cambiamento climatico e su un semplice sistema di raccolta dell'acqua piovana.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z' fill='%236fd3ff'/></svg>">
+  <title>La fotosintesi e il ciclo del carbonio</title>
+  <meta name="description" content="Progetto scolastico: come le piante producono il proprio nutrimento, come viaggia il carbonio e perché il clima sta cambiando.">
+  <meta name="theme-color" content="#0b2410">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 28C4 12 14 4 29 3c0 15-8 24-21 22z' fill='%237cb518'/><path d='M4 29C9 20 15 14 23 9' stroke='%23f7f3c9' stroke-width='2' fill='none' stroke-linecap='round'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Climate+Crisis:YEAR@1979..2050&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
     {
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-        "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
-        "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
-        "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.mjs"
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
       }
     }
   </script>
 </head>
 <body>
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <canvas id="dive" aria-hidden="true"></canvas>
-  <canvas id="barrel" aria-hidden="true"></canvas>
-  <div class="part-labels" aria-hidden="true">
-    <span data-part="gutter" data-i18n="how.part1"></span>
-    <span data-part="filter" data-i18n="how.part2"></span>
-    <span data-part="container" data-i18n="how.part3"></span>
-    <span data-part="tap" data-i18n="how.part4"></span>
-  </div>
-  <div class="grain" aria-hidden="true"></div>
-
-  <header class="topbar">
-    <a href="#hero" class="brand" aria-label="Every drop counts">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z"/></svg>
-      <span>Every drop</span>
-    </a>
-    <nav class="nav">
-      <a href="#s1" data-i18n="nav.problem">Il problema</a>
-      <a href="#s4" data-i18n="nav.solution">La soluzione</a>
-      <a href="#calc" data-i18n="nav.action">Agire</a>
-    </nav>
-    <div class="lang" role="group" aria-label="Lingua / Language">
-      <button type="button" data-lang-btn="it">IT</button>
-      <button type="button" data-lang-btn="en">EN</button>
-    </div>
-  </header>
+  <canvas id="leaf" class="stage" aria-hidden="true"></canvas>
+  <canvas id="planet" class="stage" aria-hidden="true"></canvas>
+  <canvas id="molecules" aria-hidden="true"></canvas>
+  <nav class="rail" aria-label="Argomenti"></nav>
 
   <main>
-    <!-- HERO -->
-    <section id="hero" class="section hero" data-scene="hero">
-      <div class="hero-inner">
-        <p class="kicker reveal" data-i18n="hero.kicker"></p>
-        <h1 class="display reveal" data-i18n="hero.title"></h1>
-        <p class="lead reveal" data-i18n="hero.sub"></p>
-        <p class="by reveal" data-i18n="hero.by"></p>
-      </div>
-      <div class="scroll-hint"><span data-i18n="hero.scroll"></span><i></i></div>
+    <!-- 1 -->
+    <section id="inizio" class="view hero on" data-title="Inizio">
+      <div class="pin"><div class="text">
+        <h1>La fotosintesi e il ciclo del carbonio</h1>
+        <p class="lead">Come le piante riescono a produrre il proprio nutrimento, come viaggia il carbonio e che cosa c’entra tutto questo con i cambiamenti climatici.</p>
+        <a class="go" href="#fotosintesi">Entra nella foglia
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
+      </div></div>
     </section>
 
-    <!-- ATTO 1: IL PROBLEMA -->
-    <section id="s1" class="section panel left" data-scene="greenhouse">
-      <div class="card">
-        <p class="chapter reveal" data-i18n="ch1"></p>
-        <h2 class="reveal" data-i18n="s1.title"></h2>
-        <p class="reveal" data-i18n="s1.p1"></p>
-        <p class="reveal" data-i18n="s1.p2"></p>
-        <p class="reveal" data-i18n="s1.p3"></p>
-        <ul class="legend reveal">
-          <li><i class="sw sun"></i><span data-i18n="s1.l1"></span></li>
-          <li><i class="sw heat"></i><span data-i18n="s1.l2"></span></li>
-          <li><i class="sw trap"></i><span data-i18n="s1.l3"></span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="s2" class="section panel right" data-scene="impact">
-      <div class="card">
-        <h2 class="reveal" data-i18n="s2.title"></h2>
-        <ul class="bullets">
-          <li class="reveal" data-i18n="s2.li1"></li>
-          <li class="reveal" data-i18n="s2.li2"></li>
-          <li class="reveal" data-i18n="s2.li3"></li>
-          <li class="reveal" data-i18n="s2.li4"></li>
-        </ul>
-        <div class="stats">
-          <div class="stat reveal">
-            <strong>+<span class="count" data-to="1.1" data-decimals="1">0</span> °C</strong>
-            <span data-i18n="s2.stat1"></span>
+    <!-- 2 -->
+    <section id="fotosintesi" class="view pale" data-title="La fotosintesi">
+      <div class="pin"><div class="text">
+        <h2>La fotosintesi</h2>
+        <p>È un processo attraverso il quale le piante riescono a produrre <strong>da sole</strong> il proprio nutrimento.</p>
+        <div class="equation">
+          <div>
+            <h3>Hanno bisogno di</h3>
+            <ul>
+              <li><i data-mol="h2o"></i>acqua</li>
+              <li><i data-mol="co2"></i>anidride carbonica</li>
+              <li><i data-mol="sun"></i>luce del sole</li>
+            </ul>
           </div>
-          <div class="stat reveal">
-            <strong>+<span class="count" data-to="20" data-decimals="0">0</span> cm</strong>
-            <span data-i18n="s2.stat2"></span>
+          <div>
+            <h3>Producono</h3>
+            <ul>
+              <li><i data-mol="glu"></i>glucosio</li>
+              <li><i data-mol="o2"></i>ossigeno</li>
+            </ul>
           </div>
         </div>
-        <ul class="legend reveal">
-          <li><i class="sw fire"></i><span data-i18n="s2.l1"></span></li>
-        </ul>
-      </div>
+      </div></div>
     </section>
 
-    <section id="s3" class="section panel left" data-scene="future">
-      <div class="card">
-        <h2 class="reveal" data-i18n="s3.title"></h2>
-        <p class="reveal" data-i18n="s3.p1"></p>
-        <p class="question reveal" data-i18n="s3.q"></p>
-        <p class="reveal" data-i18n="s3.p2"></p>
-      </div>
+    <!-- 3 -->
+    <section id="importanza" class="view pale" data-title="L’importanza della fotosintesi">
+      <div class="pin"><div class="text">
+        <h2>L’importanza della fotosintesi</h2>
+        <p>Permette alle piante di nutrirsi, ma anche agli animali di ricevere energia attraverso le <strong>catene alimentari</strong>.</p>
+        <p>Inoltre le piante liberano <strong>ossigeno</strong> nell’aria, che serve agli esseri viventi per respirare.</p>
+        <p class="strong">Senza la fotosintesi molte forme di vita non potrebbero esistere.</p>
+      </div></div>
     </section>
 
-    <!-- TRANSIZIONE: dallo spazio alla pioggia -->
-    <section id="drop" class="section drop" data-scene="dive">
-      <div class="drop-inner">
-        <p class="chapter reveal" data-i18n="ch2"></p>
-        <h2 class="display reveal" data-i18n="drop.line"></h2>
-      </div>
+    <!-- 4 -->
+    <section id="clorofilla" class="view" data-title="La clorofilla e i cloroplasti">
+      <div class="pin"><div class="text">
+        <h2>La clorofilla e i cloroplasti</h2>
+        <p>La <strong>clorofilla</strong> è la sostanza che dà alle piante il loro colore verde e permette di catturare la luce del sole.</p>
+        <p>Si trova all’interno dei <strong>cloroplasti</strong>, presenti nelle cellule vegetali: sono i dischetti verdi che vedi muoversi qui.</p>
+        <p>Quando le piante producono troppo glucosio, possono conservarlo sotto forma di <strong>amido</strong>.</p>
+      </div></div>
     </section>
 
-    <!-- ATTO 2: LA SOLUZIONE -->
-    <section id="s4" class="section panel left" data-scene="school">
-      <div class="card">
-        <h2 class="reveal" data-i18n="s4.title"></h2>
-        <p class="reveal" data-i18n="s4.p1"></p>
-        <p class="reveal" data-i18n="s4.p2"></p>
-        <p class="accent reveal" data-i18n="s4.p3"></p>
-      </div>
-    </section>
-
-    <section id="product" class="section product" data-scene="product">
-      <div class="product-head">
-        <p class="kicker reveal" data-i18n="p.kicker"></p>
-        <h2 class="display-sm reveal" data-i18n="p.title"></h2>
-        <p class="lead reveal" data-i18n="p.sub"></p>
-      </div>
-      <dl class="specs">
-        <div class="reveal"><dt>1,30 m</dt><dd data-i18n="p.spec1"></dd></div>
-        <div class="reveal"><dt>Ø 31 cm</dt><dd data-i18n="p.spec2"></dd></div>
-        <div class="reveal"><dt>100 L</dt><dd data-i18n="p.spec3"></dd></div>
-        <div class="reveal"><dt>0 kWh</dt><dd data-i18n="p.spec4"></dd></div>
-      </dl>
-    </section>
-
-    <section id="how" class="section panel right" data-scene="exploded">
-      <div class="card">
-        <h2 class="reveal" data-i18n="how.title"></h2>
-        <ol class="steps">
-          <li class="reveal"><b>1</b><div><h3 data-i18n="how.part1"></h3><p data-i18n="how.s1"></p></div></li>
-          <li class="reveal"><b>2</b><div><h3 data-i18n="how.part2"></h3><p data-i18n="how.s2"></p></div></li>
-          <li class="reveal"><b>3</b><div><h3><span data-i18n="how.part3"></span> + <span data-i18n="how.part4"></span></h3><p data-i18n="how.s3"></p></div></li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="filter" class="section panel right" data-scene="filter">
-      <div class="card">
-        <p class="chapter reveal" data-i18n="filter.kicker"></p>
-        <h2 class="reveal" data-i18n="filter.title"></h2>
-        <p class="reveal" data-i18n="filter.p1"></p>
-        <p class="reveal" data-i18n="filter.p2"></p>
-      </div>
-    </section>
-
-    <section id="fill" class="section panel left tall" data-scene="fill">
-      <div class="card">
-        <h2 class="reveal" data-i18n="fill.title"></h2>
-        <p class="reveal" data-i18n="fill.p1"></p>
-        <div class="litre-meter reveal">
-          <strong><span id="litreNow">0</span> L</strong>
-          <span data-i18n="fill.counter"></span>
-          <i><b id="litreBar"></b></i>
+    <!-- 5 -->
+    <section id="foglia" class="view" data-title="L’interno di una foglia">
+      <div class="pin">
+        <div class="text">
+          <h2>L’interno di una foglia</h2>
+          <p>Le foglie sono molto sottili, così la luce del sole riesce a raggiungere facilmente le cellule, dove ci sono molti cloroplasti.</p>
+          <p>Sulla superficie si trovano dei piccoli fori chiamati <strong>stomi</strong>: permettono all’anidride carbonica di entrare e all’ossigeno di uscire.</p>
         </div>
+        <span class="tag tag-in"><i data-mol="co2"></i>entra</span>
+        <span class="tag tag-out"><i data-mol="o2"></i>esce</span>
       </div>
     </section>
 
-    <section id="why" class="section panel left" data-scene="why">
-      <div class="card">
-        <h2 class="reveal" data-i18n="why.title"></h2>
-        <p class="reveal" data-i18n="why.p1"></p>
-        <p class="reveal" data-i18n="why.p2"></p>
-      </div>
-    </section>
-
-    <!-- ATTO 3: AGIRE -->
-    <section id="calc" class="section calc" data-scene="calc">
-      <p class="chapter reveal" data-i18n="ch3"></p>
-      <h2 class="reveal" data-i18n="calc.title"></h2>
-      <div class="calc-box reveal">
-        <div class="calc-inputs">
-          <label>
-            <span data-i18n="calc.area"></span>
-            <output id="areaOut">300 m²</output>
-            <input id="area" type="range" min="50" max="2000" step="10" value="300">
-          </label>
-          <label>
-            <span data-i18n="calc.rain"></span>
-            <output id="rainOut">800 mm</output>
-            <input id="rain" type="range" min="200" max="1600" step="10" value="800">
-          </label>
-          <label>
-            <span data-i18n="calc.schools"></span>
-            <output id="schoolsOut">1</output>
-            <input id="schools" type="range" min="1" max="100" step="1" value="1">
-          </label>
-        </div>
-        <div class="calc-result">
-          <strong id="litres">192.000</strong>
-          <span data-i18n="calc.result"></span>
-          <div class="calc-eq">
-            <div><b id="barrels">1.920</b><span data-i18n="calc.barrels"></span></div>
-            <div><b id="cans">19.200</b><span data-i18n="calc.cans"></span></div>
+    <!-- 6 -->
+    <section id="minerali" class="solid soil" data-title="I minerali e la crescita delle piante">
+      <div class="sky"><h2>I minerali e la crescita delle piante</h2></div>
+      <div class="plant-box" id="soil-plant" role="img" aria-label="Una pianta con le radici nel terreno"></div>
+      <div class="ground">
+        <div class="text">
+          <p>Le piante, oltre all’acqua e alla luce, hanno bisogno anche di minerali che assorbono dal terreno. Prova a toglierli.</p>
+          <div class="switches">
+            <button type="button" role="switch" aria-checked="true" data-mineral="mg">
+              <span class="knob"></span><span><b>Magnesio</b>serve per produrre la clorofilla</span></button>
+            <button type="button" role="switch" aria-checked="true" data-mineral="no">
+              <span class="knob"></span><span><b>Nitrati</b>servono per produrre le proteine</span></button>
           </div>
+          <p class="status" aria-live="polite" id="soil-status"></p>
         </div>
       </div>
-      <p class="note reveal" data-i18n="calc.note"></p>
     </section>
 
-    <section id="gestures" class="section gestures" data-scene="gestures">
-      <h2 class="reveal" data-i18n="g.title"></h2>
-      <ul class="cards">
-        <li class="tilt reveal">
-          <svg viewBox="0 0 48 48"><path d="M24 6a12 12 0 0 0-7 21.8V32h14v-4.2A12 12 0 0 0 24 6z"/><path d="M18 37h12M20 42h8"/></svg>
-          <p data-i18n="g.1"></p>
-        </li>
-        <li class="tilt reveal">
-          <svg viewBox="0 0 48 48"><path d="M24 6S12 20 12 28a12 12 0 0 0 24 0C36 20 24 6 24 6z"/></svg>
-          <p data-i18n="g.2"></p>
-        </li>
-        <li class="tilt reveal">
-          <svg viewBox="0 0 48 48"><path d="M10 14h28l-3 28H13z"/><path d="M6 14h36M19 14V8h10v6M20 22v12M28 22v12"/></svg>
-          <p data-i18n="g.3"></p>
-        </li>
-        <li class="tilt reveal">
-          <svg viewBox="0 0 48 48"><path d="M20 6h8v5l3 5v24a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2V16l3-5z"/><path d="M8 40L40 8"/></svg>
-          <p data-i18n="g.4"></p>
-        </li>
-        <li class="tilt reveal">
-          <svg viewBox="0 0 48 48"><circle cx="12" cy="32" r="7"/><circle cx="36" cy="32" r="7"/><path d="M12 32l7-13h12l5 13M19 19l5 13h7M27 13h5"/></svg>
-          <p data-i18n="g.5"></p>
-        </li>
-      </ul>
+    <!-- 7 -->
+    <section id="fertilizzanti" class="solid field" data-title="I fertilizzanti">
+      <div class="text">
+        <h2>I fertilizzanti</h2>
+        <p>Gli agricoltori li utilizzano per aggiungere al terreno i minerali di cui le piante hanno bisogno. In questo modo le piante riescono a crescere meglio e si può ottenere una <strong>maggiore quantità di raccolto</strong>.</p>
+        <button type="button" class="btn" id="feed" aria-pressed="false">Aggiungi il fertilizzante</button>
+      </div>
+      <div class="crop" id="crop" aria-hidden="true"></div>
     </section>
 
-    <section id="end" class="section end" data-scene="heal">
-      <p class="lead reveal" data-i18n="end.small"></p>
-      <h2 class="display-sm reveal" data-i18n="end.big"></h2>
+    <!-- 8 -->
+    <section id="carbonio" class="solid cycle" data-title="Il ciclo del carbonio">
+      <div class="text">
+        <h2>Il ciclo del carbonio</h2>
+        <p>Il carbonio è un elemento che si trova in tutti gli esseri viventi. Scegli un passaggio e seguilo.</p>
+        <div class="steps">
+          <button type="button" aria-pressed="false" data-step="1">Le <b>piante</b> lo assorbono dall’aria attraverso la fotosintesi.</button>
+          <button type="button" aria-pressed="false" data-step="2">Gli <b>animali</b> lo assumono mangiando le piante o altri animali.</button>
+          <button type="button" aria-pressed="false" data-step="3">Quando gli esseri viventi muoiono, vengono decomposti da organismi come <b>funghi e batteri</b>.</button>
+          <button type="button" aria-pressed="false" data-step="4">Con la <b>respirazione</b> torna nell’aria come anidride carbonica.</button>
+        </div>
+      </div>
+      <div class="diagram" id="cycle-diagram"></div>
+    </section>
+
+    <!-- 9 -->
+    <section id="respirazione" class="solid breath" data-title="La respirazione">
+      <div class="text">
+        <h2>La respirazione</h2>
+        <p>È il processo attraverso il quale gli esseri viventi ricavano <strong>energia</strong> dal glucosio utilizzando l’ossigeno. Durante questo processo vengono prodotti acqua e anidride carbonica.</p>
+        <p>Anche le piante respirano, sia di giorno che di notte, mentre per fare la fotosintesi hanno bisogno della luce.</p>
+        <button type="button" class="btn" id="night" aria-pressed="false">Fai scendere la notte</button>
+        <dl class="activity" aria-live="polite">
+          <div id="act-photo"><dt>Fotosintesi</dt><dd>in corso</dd></div>
+          <div id="act-breath"><dt>Respirazione</dt><dd>in corso</dd></div>
+        </dl>
+      </div>
+      <div class="plant-box" id="breath-plant" role="img" aria-label="Una pianta che scambia gas con l’aria"></div>
+      <div class="orb" aria-hidden="true"></div>
+    </section>
+
+    <!-- 10 -->
+    <section id="fossili" class="view" data-title="I combustibili fossili">
+      <div class="pin"><div class="text">
+        <h2>I combustibili fossili</h2>
+        <p class="lead">Il carbone, il petrolio e il gas naturale.</p>
+        <p>Si sono formati dai resti di organismi morti <strong>milioni di anni fa</strong>. Quando vengono bruciati producono energia, ma liberano anche <strong>anidride carbonica</strong> nell’atmosfera.</p>
+        <p>Sono risorse <strong>non rinnovabili</strong>, perché impiegano tantissimo tempo a formarsi.</p>
+      </div></div>
+    </section>
+
+    <!-- 11 -->
+    <section id="serra" class="view" data-title="L’effetto serra">
+      <div class="pin"><div class="text">
+        <h2>L’effetto serra</h2>
+        <p>È un fenomeno naturale che permette alla Terra di mantenere una temperatura adatta alla vita. Alcuni gas, come l’anidride carbonica e il metano, <strong>trattengono parte del calore</strong>.</p>
+        <p>Il problema è che l’uomo produce troppa anidride carbonica, e questo fa aumentare la temperatura della Terra.</p>
+        <ul class="legend">
+          <li style="--c:#ffd36b">luce del Sole</li>
+          <li style="--c:#ff5a2a">calore della Terra</li>
+        </ul>
+      </div></div>
+    </section>
+
+    <!-- 12 -->
+    <section id="passato" class="view" data-title="I cambiamenti climatici nel passato">
+      <div class="pin"><div class="text">
+        <h2>I cambiamenti climatici nel passato</h2>
+        <p>Il clima della Terra è cambiato molte volte nel corso della sua storia. Ci sono stati periodi molto freddi chiamati <strong>ere glaciali</strong>.</p>
+        <p class="when"><b>650 milioni</b> di anni fa, circa</p>
+        <p>Si pensa che la Terra fosse quasi completamente ricoperta di ghiaccio. Questo periodo viene chiamato <strong lang="en">Snowball Earth</strong>, cioè Terra a palla di neve.</p>
+      </div></div>
+    </section>
+
+    <!-- 13 -->
+    <section id="asteroidi" class="view" data-title="Gli asteroidi">
+      <div class="pin"><div class="text">
+        <h2>Gli asteroidi</h2>
+        <p class="when"><b>66 milioni</b> di anni fa, circa</p>
+        <p>Un grande asteroide colpì la Terra, sollevando tantissima polvere nell’atmosfera. La luce del sole non riusciva più a raggiungere bene la superficie e molte piante morirono.</p>
+        <p>Questo causò problemi alle catene alimentari e portò all’estinzione di molte specie, tra cui gran parte dei <strong>dinosauri</strong>.</p>
+      </div></div>
+    </section>
+
+    <!-- 14 -->
+    <section id="oggi" class="view" data-title="Il cambiamento climatico oggi">
+      <div class="pin"><div class="text">
+        <h2>Il cambiamento climatico <span class="melt">oggi</span></h2>
+        <p>La temperatura media della Terra sta aumentando soprattutto a causa delle attività dell’uomo. Bruciando combustibili fossili viene liberata molta anidride carbonica, che trattiene sempre più calore: è il <strong>riscaldamento globale</strong>.</p>
+        <label class="year"><span>Anno <output id="year-out">1979</output></span>
+          <input type="range" id="year" min="1979" max="2050" value="1979" step="1"></label>
+        <p class="note">Le lettere si sciolgono come il ghiaccio dell’Artico. Dal 2020 in poi è una previsione. (Carattere Climate Crisis, dati NSIDC e IPCC.)</p>
+      </div></div>
+    </section>
+
+    <!-- 15 -->
+    <section id="conseguenze" class="view" data-title="Le conseguenze del cambiamento climatico">
+      <div class="pin"><div class="text">
+        <h2>Le conseguenze del cambiamento climatico</h2>
+        <ul class="effects">
+          <li>scioglimento dei ghiacciai</li>
+          <li>innalzamento del mare</li>
+          <li>incendi</li>
+          <li>siccità</li>
+          <li>inondazioni</li>
+        </ul>
+        <p>Anche le piogge diventano meno prevedibili, e questo crea molti problemi all’agricoltura, agli animali e alle persone.</p>
+      </div></div>
+    </section>
+
+    <!-- fine -->
+    <section id="fine" class="view end" data-title="Tutto è collegato">
+      <div class="pin"><div class="text">
+        <h2>Tutto è collegato</h2>
+        <p class="lead">La fotosintesi, il ciclo del carbonio e il clima dipendono l’uno dall’altro, e sono molto importanti per la vita sulla Terra.</p>
+        <a class="go" href="#inizio">Torna alla foglia
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></a>
+      </div></div>
     </section>
   </main>
-
-  <footer class="footer">
-    <h3 data-i18n="f.sources"></h3>
-    <ul>
-      <li>European Commission — Water scarcity and droughts: <a href="https://environment.ec.europa.eu/topics/water/water-scarcity-and-droughts_en" target="_blank" rel="noopener">environment.ec.europa.eu</a></li>
-      <li>European Environment Agency — Water and climate impacts: <a href="https://www.eea.europa.eu/en/europe-environment-2025/thematic-briefings/biodiversity-and-ecosystems/water-and-climate-impacts" target="_blank" rel="noopener">eea.europa.eu</a></li>
-      <li>EPA — Benefits of rainwater harvesting: <a href="https://www.epa.gov/green-infrastructure/environmental-benefits-green-infrastructure" target="_blank" rel="noopener">epa.gov</a></li>
-      <li>IPCC — AR6 Synthesis Report (2023): <a href="https://www.ipcc.ch/report/ar6/syr/" target="_blank" rel="noopener">ipcc.ch</a></li>
-    </ul>
-    <p class="credits" data-i18n="f.credits"></p>
-  </footer>
 
   <script type="module" src="js/main.js"></script>
 </body>

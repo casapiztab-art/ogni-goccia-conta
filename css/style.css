@@ -60,7 +60,7 @@ main { position: relative; z-index: 1; }
 .strong { font-weight: 700; }
 
 .hero .text { width: min(60rem, 76vw); }
-.hero .lead { margin-top: 1.4em; max-width: 27em; }
+.hero .lead { margin-top: 1.4em; max-width: min(27em, 40vw); }
 .end .pin { align-items: flex-start; justify-content: center; text-align: center; padding-top: 15vh; }
 .end .text { width: min(46rem, 90vw); }
 .end .lead { margin-inline: auto; }
@@ -227,6 +227,7 @@ main { position: relative; z-index: 1; }
   .rail { display: none; }
   .pin { align-items: flex-end; padding-bottom: 2.4rem; }
   .view .text, .hero .text, .end .text { width: 100%; }
+  .hero .lead { max-width: none; }
   h2 { margin-bottom: .4em; }
   p + p { margin-top: .65em; }
   .end .pin { align-items: flex-start; padding-top: 12vh; }
